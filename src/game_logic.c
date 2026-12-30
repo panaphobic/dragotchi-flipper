@@ -71,6 +71,10 @@ GameEventFlags do_medicine(struct GameState *gs, uint32_t now) {
         return EVT_HEALED;
     }
     // Not sick: medicine still tops up a little health (no penalty, no-op-ish)
+    if(gs->persistent.health < MAX_HP) {
+        health_restore(gs, random_uniform(MEDICINE_MIN, MEDICINE_MAX + 1));
+        return EVT_HEALED;
+    }
     return EVT_NONE;
 }
 GameEventFlags do_scold(struct GameState *gs, uint32_t now) {
@@ -81,5 +85,5 @@ GameEventFlags do_scold(struct GameState *gs, uint32_t now) {
 GameEventFlags do_lights(struct GameState *gs, uint32_t now) {
     bool newval = gs->persistent.lights_off ? false : true; // toggle
     set_lights(gs, newval, now);
-    return EVT_NONE;
+    return EVT_LIGHTS;
 }
