@@ -68,6 +68,32 @@ static void draw_poop(Canvas *c, int x, int y) {
     canvas_draw_disc(c,x,y,2); canvas_draw_dot(c,x-1,y-2); canvas_draw_dot(c,x+1,y-3); canvas_draw_dot(c,x,y-4);
 }
 
+static void draw_lights_off_icon(Canvas *c, int x, int y) {
+    // 11x11 pixel lightbulb inside a circle with a diagonal slash
+    static const uint16_t ICON[11] = {
+        0x01F0, // ...#####...
+        0x0208, // ..#.....#..
+        0x04E4, // .#..###..#.
+        0x0912, // #..#...#..#
+        0x0912, // #..#...#..#
+        0x08A2, // #...#.#...#
+        0x08E2, // #...###...#
+        0x0842, // #....#....#
+        0x0404, // .#.......#.
+        0x0208, // ..#.....#..
+        0x01F0  // ...#####...
+    };
+    for(int r = 0; r < 11; r++) {
+        for(int col = 0; col < 11; col++) {
+            if((ICON[r] >> (10 - col)) & 1) {
+                canvas_draw_dot(c, x + col, y + r);
+            }
+        }
+    }
+    // Diagonal slash from top-left to bottom-right across the circle
+    canvas_draw_line(c, x + 2, y + 2, x + 8, y + 8);
+}
+
 static void pet_draw_callback(Canvas *canvas, void *model) {
     PetModel *m = model;
     canvas_clear(canvas);
@@ -103,6 +129,7 @@ static void pet_draw_callback(Canvas *canvas, void *model) {
     draw_meter_row(canvas, 4, "Hu", m->hunger);
     draw_meter_row(canvas, 17, "Jo", m->happiness);
     draw_meter_row(canvas, 30, "Hp", m->health);
+    if(m->night) draw_lights_off_icon(canvas, 114, 39);
 
     // bottom strip: reveal banner (if active) else the control hint
     canvas_set_font(canvas, FontSecondary);
@@ -152,7 +179,7 @@ void pet_view_update(View *view, const struct GameState *gs, bool night, uint32_
         {
             m->stage=p->stage; m->alignment=p->alignment; m->display_state=gs->display_state;
             m->hunger=p->hunger; m->happiness=p->happiness; m->health=p->health;
-            m->poop=p->poop; m->sick=p->sick; m->night=night?1:0;
+            m->poop=p->poop; m->sick=p->sick; m->night=p->lights_off ? 1 : 0;
             m->call=p->attention_call; m->frame=gs->next_animation_index;
             m->reveal_ticks=gs->reveal_ticks;
             for(size_t i=0;i<sizeof(m->reveal_text);i++){ m->reveal_text[i]=gs->reveal_text[i]; if(!gs->reveal_text[i]) break; }
