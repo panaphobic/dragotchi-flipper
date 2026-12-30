@@ -57,7 +57,12 @@ GameEventFlags advance_health(struct GameState *gs, uint32_t now) {
     bool bad = (p->hunger == 0) || p->sick;
     GameEventFlags flags = EVT_NONE;
     for(uint32_t k = 1; k <= events && p->stage != DEAD; k++) {
-        if(is_night(t0 + k * HP_CHECK_FREQ)) continue; // asleep: no drain (resting)
+        if(is_night(t0 + k * HP_CHECK_FREQ)) {
+            if(!bad && p->health < MAX_HP) {
+                health_restore(gs, 1);
+            }
+            continue;
+        }
         if(bad) {
             uint32_t d = rnd_incl(HP_DRAIN_MIN, HP_DRAIN_MAX);
             if(p->health > d) {
